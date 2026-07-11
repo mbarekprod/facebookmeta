@@ -1,297 +1,241 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Créer un compte</title>
-<style>
-  :root {
-    --blue: #1877f2;
-    --blue-dark: #166fe5;
-    --green: #42b72a;
-    --green-dark: #36a420;
-    --text: #1c1e21;
-    --muted: #606770;
-    --border: #dddfe2;
-    --bg: #f0f2f5;
-  }
+import { useState, useEffect } from 'react';
+import { ChefHat } from 'lucide-react';
 
-  * { box-sizing: border-box; margin: 0; padding: 0; }
+/* ─── Facebook logo SVG ─────────────────────────────────────────── */
+function FbLogo({ size = 56 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect width="56" height="56" rx="12" fill="#1877F2" />
+      <path
+        d="M38 28H32V22C32 20.895 32.895 20 34 20H36V14H32C27.582 14 24 17.582 24 22V28H20V34H24V48H32V34H36L38 28Z"
+        fill="white"
+      />
+    </svg>
+  );
+}
 
-  body {
-    background: var(--bg);
-    font-family: Helvetica, Arial, sans-serif;
-    min-height: 100vh;
-    display: flex;
-    align-items: flex-start;
-    justify-content: center;
-    padding: 40px 16px;
-  }
+/* ─── Intro / Splash screen ─────────────────────────────────────── */
+function SplashScreen({ onDone }: { onDone: () => void }) {
+  useEffect(() => {
+    const t = setTimeout(onDone, 2800);
+    return () => clearTimeout(t);
+  }, [onDone]);
 
-  .wrapper {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 40px;
-    max-width: 900px;
-    width: 100%;
-    flex-wrap: wrap;
-  }
+  return (
+    <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#f0f2f5]">
+      {/* Logos row */}
+      <div className="flex items-center gap-6 mb-8">
+        {/* FB logo */}
+        <div className="animate-popIn relative">
+          <div className="absolute inset-0 rounded-xl bg-blue-400 animate-pulseRing blur-sm" />
+          <FbLogo size={72} />
+        </div>
 
-  .pitch {
-    max-width: 380px;
-    padding-top: 40px;
-  }
+        {/* Connector */}
+        <div className="animate-popIn delay-200 flex items-center gap-1">
+          <span className="w-2 h-2 rounded-full bg-gray-400" />
+          <span className="w-6 h-0.5 bg-gray-300 rounded" />
+          <span className="w-2 h-2 rounded-full bg-gray-400" />
+        </div>
 
-  .pitch h1 {
-    color: var(--blue);
-    font-size: 44px;
-    line-height: 1.1;
-    margin-bottom: 14px;
-  }
-
-  .pitch p {
-    color: var(--text);
-    font-size: 19px;
-    line-height: 1.4;
-  }
-
-  .card {
-    background: #fff;
-    border-radius: 8px;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.1), 0 8px 16px rgba(0,0,0,0.1);
-    width: 100%;
-    max-width: 400px;
-    padding: 16px;
-  }
-
-  .card-header {
-    text-align: center;
-    padding: 8px 0 16px;
-    border-bottom: 1px solid var(--border);
-  }
-
-  .card-header h2 {
-    font-size: 20px;
-    color: var(--text);
-  }
-
-  .card-header p {
-    color: var(--muted);
-    font-size: 15px;
-    margin-top: 4px;
-  }
-
-  form { padding-top: 16px; }
-
-  .row { display: flex; gap: 8px; margin-bottom: 8px; }
-
-  input, select {
-    width: 100%;
-    padding: 11px 12px;
-    border: 1px solid #ccd0d5;
-    border-radius: 5px;
-    font-size: 15px;
-    color: var(--text);
-    background: #fff;
-    outline: none;
-  }
-
-  input:focus, select:focus {
-    border-color: var(--blue);
-    box-shadow: 0 0 0 2px rgba(24,119,242,0.2);
-  }
-
-  input::placeholder { color: #90949c; }
-
-  .field { margin-bottom: 8px; }
-  .field-label {
-    font-size: 12px;
-    color: var(--muted);
-    margin-bottom: 4px;
-    display: block;
-  }
-
-  .hint {
-    font-size: 12px;
-    color: var(--muted);
-    text-align: center;
-    line-height: 1.4;
-    margin: 12px 0;
-  }
-  .hint a { color: var(--blue); text-decoration: none; }
-  .hint a:hover { text-decoration: underline; }
-
-  .error {
-    font-size: 12.5px;
-    color: #dc3545;
-    margin-top: 3px;
-    display: none;
-  }
-  .error.show { display: block; }
-
-  button {
-    width: 100%;
-    padding: 13px;
-    border: none;
-    border-radius: 6px;
-    font-size: 20px;
-    font-weight: 700;
-    cursor: pointer;
-    margin-top: 8px;
-  }
-
-  .btn-primary {
-    background: var(--green);
-    color: #fff;
-  }
-  .btn-primary:hover { background: var(--green-dark); }
-
-  .strength {
-    display: flex;
-    gap: 3px;
-    margin-top: 6px;
-    margin-bottom: 4px;
-  }
-  .strength div {
-    height: 3px;
-    flex: 1;
-    background: var(--border);
-    border-radius: 2px;
-    transition: background 0.25s ease;
-  }
-
-  .success {
-    text-align: center;
-    padding: 30px 16px;
-  }
-  .success .check {
-    width: 56px;
-    height: 56px;
-    background: var(--green);
-    border-radius: 50%;
-    color: #fff;
-    font-size: 26px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin: 0 auto 16px;
-  }
-  .success h2 { font-size: 19px; margin-bottom: 6px; }
-  .success p { color: var(--muted); font-size: 14px; }
-
-  .hidden { display: none; }
-
-  @media (max-width: 700px) {
-    .pitch { text-align: center; padding-top: 0; }
-    .pitch h1 { font-size: 32px; }
-  }
-</style>
-</head>
-<body>
-
-<div class="wrapper">
-  <div class="pitch">
-    <h1>Connectez votre entreprise.</h1>
-    <p>Créez un compte professionnel pour présenter votre société, son secteur d'activité et entrer en contact avec vos partenaires.</p>
-  </div>
-
-  <div class="card">
-    <div id="formView">
-      <div class="card-header">
-        <h2>Créer un compte</h2>
-        <p>C'est rapide et gratuit.</p>
+        {/* Kitchen logo */}
+        <div className="animate-popIn delay-300 relative flex items-center justify-center w-[72px] h-[72px] rounded-xl bg-orange-500 shadow-lg">
+          <div className="absolute inset-0 rounded-xl bg-orange-400 animate-pulseRing blur-sm" />
+          <ChefHat size={42} color="white" strokeWidth={2} />
+        </div>
       </div>
 
-      <form id="signupForm">
-        <div class="field">
-          <input type="text" id="address" placeholder="Adresse (rue, ville)" required>
-        </div>
+      {/* Labels */}
+      <div className="flex items-center gap-8 mb-10">
+        <span className="animate-fadeInUp delay-400 text-[#1877F2] font-bold text-base tracking-wide">
+          Facebook Business
+        </span>
+        <span className="animate-fadeInUp delay-500 text-orange-500 font-bold text-base tracking-wide">
+          La Cuisine
+        </span>
+      </div>
 
-        <div class="field">
-          <select id="sector" required>
-            <option value="" disabled selected>Secteur d'activité de l'entreprise</option>
-            <option value="restauration">Restauration</option>
-            <option value="commerce">Commerce / Retail</option>
-            <option value="btp">BTP / Construction</option>
-            <option value="tech">Technologie / IT</option>
-            <option value="sante">Santé</option>
-            <option value="education">Éducation</option>
-            <option value="finance">Finance / Assurance</option>
-            <option value="tourisme">Tourisme / Hôtellerie</option>
-            <option value="autre">Autre</option>
-          </select>
-        </div>
+      {/* Progress bar */}
+      <div className="animate-fadeInUp delay-500 w-64 h-1 rounded-full bg-gray-200 overflow-hidden">
+        <div
+          className="h-full rounded-full bg-gradient-to-r from-[#1877F2] to-orange-400"
+          style={{ animation: 'bar-fill 2.2s ease forwards' }}
+        />
+      </div>
 
-        <div class="field">
-          <input type="password" id="pwd" placeholder="Nouveau mot de passe" required>
-          <div class="strength">
-            <div id="b1"></div><div id="b2"></div><div id="b3"></div><div id="b4"></div>
-          </div>
-          <div class="error" id="pwdError">Le mot de passe doit contenir 8 caractères, une majuscule, un chiffre et un caractère spécial.</div>
-        </div>
-
-        <p class="hint">
-          En cliquant sur Inscription, vous acceptez nos Conditions.
-        </p>
-
-        <button type="submit" class="btn-primary">Inscription</button>
-      </form>
+      <p className="animate-fadeInUp delay-600 text-gray-400 text-sm mt-4 tracking-widest uppercase">
+        Chargement…
+      </p>
     </div>
+  );
+}
 
-    <div id="successView" class="success hidden">
-      <div class="check">✓</div>
-      <h2>Compte créé</h2>
-      <p id="successMsg">Bienvenue !</p>
-    </div>
-  </div>
-</div>
+/* ─── Password strength ─────────────────────────────────────────── */
+function getScore(val: string) {
+  return [
+    val.length >= 8,
+    /[A-Z]/.test(val),
+    /[0-9]/.test(val),
+    /[^A-Za-z0-9]/.test(val),
+  ].filter(Boolean).length;
+}
 
-<script>
-  const pwd = document.getElementById('pwd');
-  const bars = ['b1','b2','b3','b4'].map(id => document.getElementById(id));
-  const colors = ['#dc3545', '#dc3545', '#ffc107', '#42b72a'];
+const scoreColors = ['', '#dc3545', '#dc3545', '#ffc107', '#42b72a'];
 
-  pwd.addEventListener('input', () => {
-    const val = pwd.value;
-    const rules = [
-      val.length >= 8,
-      /[A-Z]/.test(val),
-      /[0-9]/.test(val),
-      /[^A-Za-z0-9]/.test(val)
-    ];
-    const score = rules.filter(Boolean).length;
-    bars.forEach((b, i) => { b.style.background = i < score ? colors[score - 1] : '#ddd'; });
-  });
+/* ─── Main app ──────────────────────────────────────────────────── */
+export default function App() {
+  const [splash, setSplash] = useState(true);
+  const [visible, setVisible] = useState(false);
+  const [password, setPassword] = useState('');
+  const [pwdError, setPwdError] = useState(false);
+  const [success, setSuccess] = useState(false);
+  const [successSector, setSuccessSector] = useState('');
 
-  document.getElementById('signupForm').addEventListener('submit', (e) => {
+  const score = getScore(password);
+
+  function handleDone() {
+    setSplash(false);
+    setTimeout(() => setVisible(true), 60);
+  }
+
+  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    const valid =
+      password.length >= 8 &&
+      /[A-Z]/.test(password) &&
+      /[0-9]/.test(password) &&
+      /[^A-Za-z0-9]/.test(password);
 
-    const val = pwd.value;
-    const valid = val.length >= 8 && /[A-Z]/.test(val) && /[0-9]/.test(val) && /[^A-Za-z0-9]/.test(val);
-    const pwdError = document.getElementById('pwdError');
+    if (!valid) { setPwdError(true); return; }
+    setPwdError(false);
 
-    if (!valid) {
-      pwdError.classList.add('show');
-      return;
-    }
-    pwdError.classList.remove('show');
+    const form = e.currentTarget;
+    const sector = (form.elements.namedItem('sector') as HTMLSelectElement).selectedOptions[0].text;
+    setSuccessSector(sector);
+    setSuccess(true);
+  }
 
-    const sectorLabel = document.getElementById('sector').selectedOptions[0].text;
+  return (
+    <>
+      {splash && <SplashScreen onDone={handleDone} />}
 
-    document.getElementById('successMsg').textContent =
-      `Compte créé — secteur : ${sectorLabel}.`;
+      {/* Page content */}
+      <div
+        className="min-h-screen bg-[#f0f2f5] flex items-start justify-center px-4 py-10"
+        style={{
+          opacity: visible ? 1 : 0,
+          transition: 'opacity 0.55s ease',
+        }}
+      >
+        <div className="flex items-center justify-center gap-10 max-w-[900px] w-full flex-wrap">
 
-    document.getElementById('formView').classList.add('hidden');
-    document.getElementById('successView').classList.remove('hidden');
+          {/* Left pitch */}
+          <div className="max-w-[380px] pt-10 animate-fadeInUp">
+            <div className="flex items-center gap-3 mb-5">
+              <FbLogo size={44} />
+              <div className="w-px h-8 bg-gray-300" />
+              <div className="flex items-center justify-center w-11 h-11 rounded-lg bg-orange-500 shadow">
+                <ChefHat size={26} color="white" strokeWidth={2} />
+              </div>
+            </div>
+            <h1 className="text-[#1877f2] text-[44px] font-bold leading-tight mb-4">
+              Connectez votre entreprise.
+            </h1>
+            <p className="text-[#1c1e21] text-[19px] leading-relaxed">
+              Créez un compte professionnel pour présenter votre société, son secteur d'activité
+              et entrer en contact avec vos partenaires.
+            </p>
+          </div>
 
-    // Ici : envoyer les données vers Firebase / votre backend
-    console.log({
-      address: document.getElementById('address').value.trim(),
-      sector: document.getElementById('sector').value
-    });
-  });
-</script>
+          {/* Card */}
+          <div
+            className="bg-white rounded-xl shadow-[0_2px_4px_rgba(0,0,0,0.1),0_8px_16px_rgba(0,0,0,0.1)] w-full max-w-[400px] p-4 animate-fadeInUp delay-200"
+          >
+            {!success ? (
+              <>
+                <div className="text-center py-2 pb-4 border-b border-[#dddfe2]">
+                  <h2 className="text-[20px] font-semibold text-[#1c1e21]">Créer un compte</h2>
+                  <p className="text-[#606770] text-[15px] mt-1">C'est rapide et gratuit.</p>
+                </div>
 
-</body>
-</html>
+                <form onSubmit={handleSubmit} className="pt-4 space-y-2">
+                  <input
+                    name="address"
+                    type="text"
+                    placeholder="Adresse (rue, ville)"
+                    required
+                    className="w-full px-3 py-[11px] border border-[#ccd0d5] rounded-md text-[15px] text-[#1c1e21] outline-none focus:border-[#1877f2] focus:ring-2 focus:ring-[rgba(24,119,242,0.2)] placeholder:text-[#90949c]"
+                  />
+
+                  <select
+                    name="sector"
+                    required
+                    defaultValue=""
+                    className="w-full px-3 py-[11px] border border-[#ccd0d5] rounded-md text-[15px] text-[#1c1e21] bg-white outline-none focus:border-[#1877f2] focus:ring-2 focus:ring-[rgba(24,119,242,0.2)]"
+                  >
+                    <option value="" disabled>Secteur d'activité de l'entreprise</option>
+                    <option value="restauration">Restauration</option>
+                    <option value="commerce">Commerce / Retail</option>
+                    <option value="btp">BTP / Construction</option>
+                    <option value="tech">Technologie / IT</option>
+                    <option value="sante">Santé</option>
+                    <option value="education">Éducation</option>
+                    <option value="finance">Finance / Assurance</option>
+                    <option value="tourisme">Tourisme / Hôtellerie</option>
+                    <option value="autre">Autre</option>
+                  </select>
+
+                  <div>
+                    <input
+                      type="password"
+                      placeholder="Nouveau mot de passe"
+                      required
+                      value={password}
+                      onChange={e => { setPassword(e.target.value); setPwdError(false); }}
+                      className="w-full px-3 py-[11px] border border-[#ccd0d5] rounded-md text-[15px] text-[#1c1e21] outline-none focus:border-[#1877f2] focus:ring-2 focus:ring-[rgba(24,119,242,0.2)] placeholder:text-[#90949c]"
+                    />
+                    {/* Strength bars */}
+                    <div className="flex gap-1 mt-1.5">
+                      {[1,2,3,4].map(i => (
+                        <div
+                          key={i}
+                          className="h-[3px] flex-1 rounded-full transition-all duration-300"
+                          style={{ background: i <= score ? scoreColors[score] : '#dddfe2' }}
+                        />
+                      ))}
+                    </div>
+                    {pwdError && (
+                      <p className="animate-slideDown text-[12.5px] text-red-500 mt-1">
+                        8 caractères min, une majuscule, un chiffre et un caractère spécial.
+                      </p>
+                    )}
+                  </div>
+
+                  <p className="text-[12px] text-[#606770] text-center leading-relaxed pt-1">
+                    En cliquant sur Inscription, vous acceptez nos{' '}
+                    <a href="#" className="text-[#1877f2] hover:underline">Conditions</a>.
+                  </p>
+
+                  <button
+                    type="submit"
+                    className="w-full py-3 bg-[#42b72a] hover:bg-[#36a420] active:bg-[#2d8f1a] text-white text-xl font-bold rounded-md transition-colors duration-150 mt-1"
+                  >
+                    Inscription
+                  </button>
+                </form>
+              </>
+            ) : (
+              <div className="text-center py-8 px-4 animate-fadeInUp">
+                <div className="w-14 h-14 bg-[#42b72a] rounded-full flex items-center justify-center mx-auto mb-4 text-white text-2xl font-bold animate-popIn">
+                  ✓
+                </div>
+                <h2 className="text-[19px] font-semibold text-[#1c1e21] mb-2">Compte créé</h2>
+                <p className="text-[#606770] text-sm">Bienvenue ! Secteur : {successSector}.</p>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}
